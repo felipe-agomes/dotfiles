@@ -56,7 +56,24 @@ return {
 		},
 		explorer = { enabled = true },
 		input = { enabled = true },
-		picker = { enabled = true, ui_select = true },
+		picker = {
+			enabled = true,
+			ui_select = true,
+			win = {
+				input = {
+					keys = {
+						["<c-q>"] = { "cancel", mode = { "i", "n" } },
+						["<a-q>"] = { "qflist", mode = { "i", "n" } },
+					},
+				},
+				list = {
+					keys = {
+						["<c-q>"] = { "cancel", mode = "n" },
+						["<a-q>"] = { "qflist", mode = "n" },
+					},
+				},
+			},
+		},
 		notifier = { enabled = false },
 		lazygit = { enabled = true },
 		statuscolumn = { enabled = true },
