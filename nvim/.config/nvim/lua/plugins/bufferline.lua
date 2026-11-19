@@ -63,9 +63,7 @@ return {
 		bufferline.setup(opts)
 
 		vim.keymap.set("n", "<leader>bd", function()
-			local buf = vim.api.nvim_get_current_buf()
-			vim.cmd("BufferLineCycleNext")
-			vim.api.nvim_buf_delete(buf, { force = true })
+			Snacks.bufdelete.delete()
 		end, { desc = "Buffer: Delete current" })
 
 		vim.keymap.set("n", "<leader>bo", function()

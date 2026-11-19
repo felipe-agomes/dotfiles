@@ -42,6 +42,18 @@ map("n", "<C-k>", "<C-W>k")
 map("n", "<C-j>", "<C-W>j")
 -- Window
 
+local function close_buffer()
+	if vim.api.nvim_win_get_config(0).relative ~= "" then
+		vim.cmd.close()
+		return
+	end
+
+	Snacks.bufdelete.delete()
+end
+
+map("n", "<C-q>", close_buffer, { desc = "Buffer: Close" })
+map("n", "<leader>bq", close_buffer, { desc = "Buffer: Close" })
+
 -- Resize
 map("n", "<C-Left>", function()
 	vim.cmd("vertical resize -5")
