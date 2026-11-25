@@ -51,7 +51,7 @@ local function close_buffer()
 	Snacks.bufdelete.delete()
 end
 
-map("n", "<C-q>", close_buffer, { desc = "Buffer: Close" })
+map("n", "<A-q>", close_buffer, { desc = "Buffer: Close" })
 map("n", "<leader>bq", close_buffer, { desc = "Buffer: Close" })
 
 -- Resize

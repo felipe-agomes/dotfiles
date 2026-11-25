@@ -62,14 +62,12 @@ return {
 			win = {
 				input = {
 					keys = {
-						["<c-q>"] = { "cancel", mode = { "i", "n" } },
-						["<a-q>"] = { "qflist", mode = { "i", "n" } },
+						["<a-q>"] = { "cancel", mode = { "i", "n" } },
 					},
 				},
 				list = {
 					keys = {
-						["<c-q>"] = { "cancel", mode = "n" },
-						["<a-q>"] = { "qflist", mode = "n" },
+						["<a-q>"] = { "cancel", mode = "n" },
 					},
 				},
 			},
