@@ -110,12 +110,20 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
+# Editor padrão
+export EDITOR="nvim"
+export VISUAL="nvim"
+
 export NLS_LANG="AMERICAN_AMERICA.AL32UTF8"
 
-export LD_LIBRARY_PATH=/opt/oracle/instantclient_23_26:$LD_LIBRARY_PATH
-export SQLPATH=$HOME/.config/sqlplus
+# Oracle Instant Client (ativa apenas se estiver instalado)
+ORACLE_IC=/opt/oracle/instantclient_23_26
+if [[ -d "$ORACLE_IC" ]]; then
+  export LD_LIBRARY_PATH="$ORACLE_IC${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export PATH="$ORACLE_IC:$PATH"
+fi
+export SQLPATH="$HOME/.config/sqlplus"
 
-export PATH=/opt/oracle/instantclient_23_26:$PATH
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="/usr/local/go/bin:$PATH"
@@ -127,8 +135,6 @@ export PATH="$FVM_DIR/bin:$PATH"
 
 [[ -s "$HOME/.fzf.zsh" ]] && source "$HOME/.fzf.zsh"
 
-[[ -s "$HOME/.fzf.zsh" ]] && source "$HOME/.fzf.zsh"
-
 export NVM_DIR="$HOME/.nvm"
 [[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
 [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
@@ -136,12 +142,10 @@ export NVM_DIR="$HOME/.nvm"
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 
-# bun completions
-[ -s "/home/fagomes/.bun/_bun" ] && source "/home/fagomes/.bun/_bun"
-
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+[ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
 
 # opencode
-export PATH=/home/fagomes/.opencode/bin:$PATH
+export PATH="$HOME/.opencode/bin:$PATH"

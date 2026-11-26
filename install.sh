@@ -154,8 +154,8 @@ install_packages() {
 
     info "Instalando pacotes essenciais..."
 
-    # Pacotes com o mesmo nome em ambos os gerenciadores
-    local -r COMMON_PACKAGES=(
+    # Pacotes essenciais (existem em ambos os gerenciadores)
+    local -r CORE_PACKAGES=(
         git
         curl
         wget
@@ -165,11 +165,20 @@ install_packages() {
         zsh
         ripgrep
         htop
+    )
+    pkg_install "${CORE_PACKAGES[@]}"
+
+    # Pacotes opcionais: instala individualmente para que um nome
+    # indisponível no repositório da distro não aborte os demais.
+    local -r OPTIONAL_PACKAGES=(
         tree-sitter-cli
         wl-clipboard
         lazygit
     )
-    pkg_install "${COMMON_PACKAGES[@]}"
+    local pkg
+    for pkg in "${OPTIONAL_PACKAGES[@]}"; do
+        pkg_install "$pkg" || warn "Pacote opcional '$pkg' indisponível, pulando..."
+    done
 
     # Pacotes com nomes diferentes por distro
     if [[ "$PKG_MANAGER" == "yay" ]]; then
