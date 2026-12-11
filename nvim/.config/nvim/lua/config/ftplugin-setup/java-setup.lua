@@ -111,13 +111,72 @@ function M.setup_dap()
 	dap.configurations.java = configurations
 end
 
+local BUILD_FILES = {
+	"pom.xml",
+	"build.gradle",
+	"build.gradle.kts",
+	"settings.gradle",
+	"settings.gradle.kts",
+}
+
+local function has_build_file(dir)
+	for _, file in ipairs(BUILD_FILES) do
+		if vim.fn.filereadable(dir .. "/" .. file) == 1 then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function is_repo_boundary(dir)
+	return vim.fn.isdirectory(dir .. "/.git") == 1
+		or vim.fn.isdirectory(dir .. "/.svn") == 1
+		or vim.fn.isdirectory(dir .. "/.hg") == 1
+		or vim.fn.isdirectory(dir .. "/.mvn") == 1
+		or vim.fn.filereadable(dir .. "/mvnw") == 1
+		or vim.fn.filereadable(dir .. "/gradlew") == 1
+end
+
+-- Em repositorio multi-modulo, vim.fs.root para no pom mais proximo.
+-- Aqui subimos ate a fronteira do repo e usamos o build file mais externo.
+local function project_root(bufnr)
+	local name = vim.api.nvim_buf_get_name(bufnr or 0)
+	if name == "" then
+		return nil
+	end
+
+	local dir = vim.fn.fnamemodify(name, ":p:h")
+	local outermost
+
+	while dir and dir ~= "/" do
+		local has_build = has_build_file(dir)
+		if has_build then
+			outermost = dir
+		end
+
+		if is_repo_boundary(dir) then
+			return has_build and dir or outermost
+		end
+
+		local parent = vim.fn.fnamemodify(dir, ":h")
+		if parent == dir then
+			break
+		end
+		dir = parent
+	end
+
+	return outermost
+end
+
 function M.setup()
 	if not is_real_java_source(0) then
 		return
 	end
 
-	local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":p:h:t")
-	local workspace_dir = vim.fn.stdpath("cache") .. "/jdtls-workspace/" .. project_name
+	local root_dir = project_root(0) or vim.fn.getcwd()
+	local workspace_key = vim.fn.fnamemodify(root_dir, ":t") .. "-" .. vim.fn.sha256(root_dir):sub(1, 8)
+	local workspace_dir = vim.fn.stdpath("cache") .. "/jdtls-workspace/" .. workspace_key
 	local test_bundles = java_test_bundles()
 	local bundles = mason_bundles("java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar")
 
@@ -128,13 +187,7 @@ function M.setup()
 	local config = {
 		name = "jdtls",
 		cmd = { "jdtls", "-data", workspace_dir },
-		root_dir = vim.fs.root(0, {
-			"pom.xml",
-			"build.gradle",
-			"build.gradle.kts",
-			"gradlew",
-			".git",
-		}),
+		root_dir = root_dir,
 		init_options = {
 			bundles = bundles,
 		},
