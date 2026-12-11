@@ -48,7 +48,9 @@ local function close_buffer()
 		return
 	end
 
-	Snacks.bufdelete.delete()
+  -- TODO: Ajustar para quando for usar o bufdelete, após selecionar se quer salvar ou descartar, executar o vim.cmd.close();
+	-- Snacks.bufdelete.delete()
+  vim.cmd.close()
 end
 
 map("n", "<A-q>", close_buffer, { desc = "Buffer: Close" })
