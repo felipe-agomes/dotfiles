@@ -1,7 +1,5 @@
 local M = {}
 
-local admrh = require("config.ftplugin-setup.java-admrh-setup")
-
 local function is_jdt_resource(bufnr)
 	local name = vim.api.nvim_buf_get_name(bufnr or 0)
 
@@ -74,43 +72,6 @@ local function java_test_bundles()
 	end, bundles)
 end
 
-local dap_attach_name = "WildFly 20 (remote 8787)"
-
-local function windows_host()
-	local route = vim.fn.system({ "ip", "-4", "route", "show", "default" })
-
-	return route:match("default via ([%d%.]+)") or "127.0.0.1"
-end
-
-function M.setup_dap()
-	local dap = require("dap")
-	local configurations = dap.configurations.java or {}
-
-	for _, configuration in ipairs(configurations) do
-		if configuration.name == dap_attach_name then
-			return
-		end
-	end
-
-	require("jdtls").setup_dap({ hotcodereplace = "auto" })
-
-	if dap.providers and dap.providers.configs then
-		dap.providers.configs["jdtls"] = nil
-	end
-
-	table.insert(configurations, {
-		type = "java",
-		request = "attach",
-		name = dap_attach_name,
-		hostName = windows_host(),
-		port = 8787,
-		projectName = admrh.project_name(),
-		cwd = admrh.shadow_dir(),
-	})
-
-	dap.configurations.java = configurations
-end
-
 local BUILD_FILES = {
 	"pom.xml",
 	"build.gradle",
@@ -138,8 +99,6 @@ local function is_repo_boundary(dir)
 		or vim.fn.filereadable(dir .. "/gradlew") == 1
 end
 
--- Em repositorio multi-modulo, vim.fs.root para no pom mais proximo.
--- Aqui subimos ate a fronteira do repo e usamos o build file mais externo.
 local function project_root(bufnr)
 	local name = vim.api.nvim_buf_get_name(bufnr or 0)
 	if name == "" then
@@ -182,8 +141,6 @@ function M.setup()
 
 	vim.list_extend(bundles, test_bundles)
 
-	local admrh_config = admrh.config(0)
-
 	local config = {
 		name = "jdtls",
 		cmd = { "jdtls", "-data", workspace_dir },
@@ -194,11 +151,6 @@ function M.setup()
 		on_attach = function(client, _)
 			if client.server_capabilities then
 				client.server_capabilities.semanticTokensProvider = nil
-			end
-
-			if admrh_config then
-				admrh.on_attach(client)
-				M.setup_dap()
 			end
 
 			if #test_bundles == 0 then
@@ -214,13 +166,6 @@ function M.setup()
 			end, { buffer = true, desc = "Debug: Java test class" })
 		end,
 	}
-
-	if admrh_config then
-		config.root_dir = admrh_config.root_dir
-		config.cmd = admrh_config.cmd
-		config.settings = vim.tbl_deep_extend("force", config.settings or {}, admrh_config.settings or {})
-		admrh.setup_command()
-	end
 
 	require("jdtls").start_or_attach(config, {
 		dap = {

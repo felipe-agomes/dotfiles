@@ -7,6 +7,7 @@ return {
 			{
 				mode = { "n", "x" },
 				{ "<leader><tab>", group = "Tabs" },
+				{ "<leader>a", group = "ADMRH" },
 				{ "<leader>c", group = "Code" },
 				{ "<leader>d", group = "Debug" },
 				{ "<leader>f", group = "File/Find" },

@@ -3,7 +3,7 @@ local M = {}
 function M.setup()
 	vim.bo.shiftwidth = 4
 
-	local admrh = require("utils.admrh")
+	local admrh = require("admrh.plsql")
 
 	vim.keymap.set("v", "<leader>dp", function()
 		local selection = require("utils.util").get_line_selection("visual")

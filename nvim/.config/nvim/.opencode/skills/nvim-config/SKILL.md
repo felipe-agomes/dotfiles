@@ -50,6 +50,7 @@ lua/config/
     txt-setup.lua
 lua/plugins/                     # um arquivo por plugin ou grupo coeso
 lua/utils/                       # módulos auxiliares (local M = {}; return M)
+lua/admrh/                       # domínio ADMRH, isolado (ver seção própria)
 ```
 
 ### Ordem de carregamento
@@ -96,6 +97,7 @@ Os grupos são declarados em `lua/plugins/which-key.lua`:
 | Prefixo          | Grupo                | Principais usos                          |
 | ---------------- | -------------------- | ---------------------------------------- |
 | `<leader><tab>`  | Tabs                 | grupos reservados                        |
+| `<leader>a`      | ADMRH                | só em buffers/cwd do workspace ADMRH     |
 | `<leader>b`      | Buffer               | `bd`, `bo`, `bl`, `br`                   |
 | `<leader>c`      | Code                 | LSP: actions, referências, símbolos      |
 | `<leader>d`      | Debug                | reservado para DAP                       |
@@ -286,6 +288,44 @@ exceção conhecida. Ao refatorar, mover os settings específicos para
 mantendo `lua/config/lsp.lua` genérico.
 
 Não criar uma segunda configuração concorrente: mover, não duplicar.
+
+## Domínio ADMRH
+
+Tudo que é específico do workspace legado `/mnt/c/eclipse_workspace` vive em
+`lua/admrh/` e é ativado apenas quando o buffer ou o cwd está nele. A config
+geral não conhece o ADMRH, exceto por dois pontos de entrada:
+
+- `lua/config/init.lua` chama `require("admrh").setup()`;
+- `ftplugin/java.lua` chama `require("admrh").attach_java(0)` e só cai no
+  `java-setup.lua` genérico quando o buffer não é do ADMRH.
+
+| Módulo | Papel |
+| --- | --- |
+| `paths.lua` | Caminhos e detecção barata por prefixo (sem stat no `/mnt/c`) |
+| `init.lua` | Ativação, autocmds, comandos `:Admrh*` |
+| `jdtls.lua` | jdtls do Mason (roda em Java 25), projeto em JavaSE-11, config cacheada, só erros |
+| `shadow.lua` | Projeto Eclipse shadow em `~/.cache/nvim/jdtls-shadow` |
+| `mirror.lua` | Espelho ext4 dos fontes (`~/.cache/nvim/admrh/mirror`) via rsync |
+| `search.lua` | Pickers fzf-lua que buscam no espelho e abrem o arquivo real |
+| `buffer.lua` | `backupcopy=yes` e `grf` só em seleção para Java legado |
+| `keymaps.lua` | Grupo `<leader>a` e sobrescrita de `<leader>s*`/`<leader><space>` |
+| `deploy.lua`, `test.lua`, `plsql.lua` | Deploy no WildFly, testes externos, helpers PL/SQL |
+| `health.lua` | `:checkhealth admrh` |
+
+Regras do domínio:
+
+- Nunca escrever em `/mnt/c/eclipse_workspace`: o rsync é sempre `/mnt/c` →
+  ext4, e caches, shadow e backups ficam em `stdpath("cache"/"state")`.
+- Não reintroduzir `validateAllOpenBuffersOnChanges`, test bundles ou busca
+  direta no `/mnt/c`: eram as principais causas de lentidão.
+- `grf` não formata o arquivo Java inteiro (gera diff enorme no SVN).
+- O espelho é atualizado no início, no `FocusGained` (no máximo a cada 60s),
+  no `BufWritePost` e com `:AdmrhMirrorSync` (`<leader>am`).
+
+Comandos: `:AdmrhCompile [full|projeto]`, `:AdmrhDeploy [check]`,
+`:AdmrhStart`, `:AdmrhAttach`, `:AdmrhTest`, `:AdmrhTestBuffer[!]`,
+`:AdmrhGrep`, `:AdmrhGrepXcape`, `:AdmrhFiles`, `:AdmrhMirrorSync`,
+`:AdmrhJdtRestart`, `:AdmrhJdtRegenerate`, `:AdmrhJdtWipe`, `:AdmrhJdtLogs`.
 
 ## Formatação, lint e Treesitter
 

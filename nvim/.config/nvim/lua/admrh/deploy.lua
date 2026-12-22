@@ -1,7 +1,9 @@
+local paths = require("admrh.paths")
+
 local M = {}
 
-local root = vim.env.ADMRH_ROOT or "/mnt/c/eclipse_workspace"
-local server = vim.env.ADMRH_SERVER or "/mnt/c/servers/wildfly-20.0.1.Final_adm"
+local root = paths.workspace
+local server = paths.server
 
 local projects = {
 	{ name = "rhsysutil", src = "rhsysutil/src", out = "rhsysutil" },
@@ -67,24 +69,9 @@ local function project_mirror(project)
 end
 
 local function shadow_classpath()
-	local ok, admrh = pcall(require, "config.ftplugin-setup.java-admrh-setup")
-	if not ok then
-		return nil
-	end
-
-	local classpath_file = path_join(admrh.shadow_dir(), ".classpath")
-	if vim.fn.filereadable(classpath_file) == 0 then
+	local jars = require("admrh.shadow").jars()
+	if not jars then
 		notify("shadow sem .classpath; abra um buffer Java para gerar", vim.log.levels.ERROR)
-		return nil
-	end
-
-	local jars = {}
-	for _, line in ipairs(vim.fn.readfile(classpath_file)) do
-		local kind = line:match('kind="(%a+)"')
-		local target = line:match('path="([^"]+)"')
-		if kind == "lib" and target then
-			jars[#jars + 1] = target
-		end
 	end
 
 	return jars
@@ -543,25 +530,13 @@ function M.start()
 end
 
 function M.attach()
-	local ok, dap = pcall(require, "dap")
-	if not ok then
-		notify("nvim-dap nao disponivel", vim.log.levels.ERROR)
-		return
-	end
-
-	local configuration
-	for _, candidate in ipairs(dap.configurations.java or {}) do
-		if candidate.name == "WildFly 20 (remote 8787)" then
-			configuration = candidate
-		end
-	end
-
+	local configuration = require("admrh.jdtls").find_dap_configuration()
 	if not configuration then
 		notify("abra um buffer Java antes para iniciar o jdtls", vim.log.levels.ERROR)
 		return
 	end
 
-	dap.run(configuration)
+	require("dap").run(configuration)
 end
 
 function M.setup()

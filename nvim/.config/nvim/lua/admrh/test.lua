@@ -1,18 +1,6 @@
--- Testes unitarios do ADMRH (~/dev/admrh-tests), fora do workspace SVN.
---
--- :AdmrhTest [--fresh] [classe ...]
---   Executa todos os testes ou apenas as classes informadas.
---   A saida aparece em um split inferior e as falhas vao para o quickfix.
---
--- :AdmrhTestBuffer[!]
---   Executa o teste correspondente ao buffer atual. Funciona tanto em um
---   arquivo de teste (FooTest.java) quanto no fonte original (Foo.java ->
---   com.pacote.FooTest). O ! forca --fresh (recompila o projeto do fonte,
---   ignorando os bin/ do Eclipse).
-
 local M = {}
 
-local root = vim.env.ADMRH_TESTS or vim.fn.expand("~/dev/admrh-tests")
+local root = require("admrh.paths").tests
 local script = root .. "/run-tests.sh"
 local failures_file = root .. "/build/failures.tsv"
 
@@ -51,13 +39,11 @@ local function test_class_for_buffer()
 		return nil
 	end
 
-	-- Buffer que ja e um teste do repositorio.
 	local relative = name:match("^" .. vim.pesc(root) .. "/src/(.+)$")
 	if relative then
 		return (relative:gsub("%.java$", ""):gsub("/", "."))
 	end
 
-	-- Buffer de fonte do projeto: procura o teste de mesmo nome.
 	local package
 	local total = vim.api.nvim_buf_line_count(0)
 	for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, math.min(total, 80), false)) do
