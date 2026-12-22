@@ -537,7 +537,7 @@ function M.start()
 		return
 	end
 
-	local windows_launcher = launcher:gsub("/", "\\")
+	local windows_launcher = "C:\\servers\\wildfly-20.0.1.Final_adm\\bin\\standalone.bat"
 	vim.fn.jobstart({ "cmd.exe", "/c", "start", "WildFly ADM", windows_launcher, "-b", "localhost" }, { detach = true })
 	notify("subindo o WildFly")
 end
